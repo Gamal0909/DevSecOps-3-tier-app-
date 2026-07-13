@@ -216,3 +216,28 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#Terraform state files
+*.tfstate
+*.tfstate.*
+
+
+# Terraform lock files
+*.tfstate.lock
+*.tfstate.lock.*
+
+# terraform
+.terraform
+.terraform.lock.hcl
+
+#env
+*.env
+
+
+#.dockerignore
+.dockerignore
+
+
+#for now only 
+
+k8s/
