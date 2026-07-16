@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-app
+  namespace: backend-ns
+spec:
+  selector:
+    matchLabels:
+      app: backend-app
+  template:
+    metadata:
+      labels:
+        app: backend-app
+    spec:
+      initContainers:
+        - name: wait-for-services
+          image: busybox
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for Redis..."
+              # Check Redis in db-ns
+              until nc -z redis-statefulset-0.redis-svc.db-ns.svc.cluster.local 6379; do
+                echo "Waiting for Redis..."
+                sleep 2
+              done
+              echo "Redis is up!"
+
+              echo "Waiting for Postgres..."
+              # Check Postgres in db-ns
+              until nc -z postgress-statefulset-0.postgress-svc.db-ns.svc.cluster.local 5432; do
+                echo "Waiting for Postgres..."
+                sleep 2
+              done
+              echo "Postgres is up!"
+
+      containers:
+        - name: backend-app
+          image: bk:localv1
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          envFrom:
+            - secretRef:
+                name: backend-secret
+            - configMapRef:
+                name: backend-cm

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-cm
+  namespace: backend-ns
+data:
+  REDIS_HOST: redis-statefulset-0.redis-svc.db-ns.svc.cluster.local
+  REDIS_PORT: "6379"
+  POSTGRES_HOST: postgress-statefulset-0.postgress-svc.db-ns.svc.cluster.local
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: mydb

@@ -1,0 +1,43 @@
+name: Terraform Deploy
+
+on:
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    pull-requests: write
+    id-token: write
+
+jobs:
+    terraform-deploy:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Login to AWS
+              uses: aws-actions/configure-aws-credentials@v2
+              with:
+                  aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+                  aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+                  aws-region: ${{ secrets.AWS_REGION }}
+
+            - name: Setup Terraform
+              uses: hashicorp/setup-terraform@v3
+              with:
+                  terraform_version: latest
+
+            - name: Terraform Init
+              id: init
+              run: terraform init
+              working-directory: terraform
+
+            - name: Terraform Plan
+              id: plan
+              run: terraform plan
+              working-directory: terraform
+
+            - name: Terraform Apply
+              id: apply
+              run: terraform apply -auto-approve
+              working-directory: terraform

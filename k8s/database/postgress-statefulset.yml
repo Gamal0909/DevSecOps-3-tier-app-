@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgress-statefulset
+  namespace: db-ns
+spec:
+  selector:
+    matchLabels:
+      app: postgress-statefulset
+  serviceName: "postgress-svc"
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: postgress-statefulset
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          envFrom:
+            - secretRef:
+                name: db-secret
+            - configMapRef:
+                name: mydb-cm

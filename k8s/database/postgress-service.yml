@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgress-svc
+  namespace: db-ns
+spec:
+  selector:
+    app: postgress-statefulset
+  ports:
+  - port: 5432
+  clusterIP: None
